@@ -16,6 +16,8 @@ const DEPTH_INVERTED: u32 = 1 << 3;
 const MV_JITTERED: u32 = 1 << 2;
 const DISPLAY_RESOLUTION_MV: u32 = 1 << 1;
 
+static PASS: OnceLock<Result<Pass, String>> = OnceLock::new();
+
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct DispatchUpscale {
@@ -67,7 +69,9 @@ unsafe impl Send for Pass {}
 unsafe impl Sync for Pass {}
 
 fn pass() -> Result<&'static Pass, String> {
-    static PASS: OnceLock<Result<Pass, String>> = OnceLock::new();
+    if let Some(cached) = PASS.get() {
+        return cached.as_ref().map_err(Clone::clone);
+    }
     let host = crate::host::host().ok_or_else(|| "no host D3D12 device".to_owned())?;
     PASS.get_or_init(|| Pass::new(&host.device)).as_ref().map_err(Clone::clone)
 }
@@ -77,7 +81,6 @@ pub fn prepare() -> Result<String, String> {
     Ok("VelocitySR ready: in-house Lanczos-2 D3D12 spatial reconstruction".to_owned())
 }
 pub fn ready() -> bool {
-    static PASS: OnceLock<Result<Pass, String>> = OnceLock::new();
     PASS.get().is_some_and(Result::is_ok)
 }
 
