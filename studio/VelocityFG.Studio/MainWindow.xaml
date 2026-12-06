@@ -131,26 +131,20 @@
             <TabItem Header="Graphics">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="4,5,4,12">
-                        <TextBlock Text="Upscaling &amp; graphics assets" FontSize="24" FontWeight="SemiBold"/>
-                        <TextBlock Text="LARP owns the in-game rendering path. The actual upscaler is selected through LARP's F10 menu; Studio checks runtime assets and documents the available controls."
+                        <TextBlock Text="Upscaling &amp; graphics" FontSize="24" FontWeight="SemiBold"/>
+                        <TextBlock Text="VelocitySR is a first-party D3D12 compute upscaler. It requires no DLSS, NGX, Streamline or AMD graphics runtime."
                                    Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,6,0,18"/>
                         <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource LineBrush}"
-                                BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,12">
+                                BorderThickness="1" CornerRadius="10" Padding="16">
                             <StackPanel>
-                                <TextBlock Text="VelocitySR · in-house upscaler" FontWeight="SemiBold"/>
-                        <TextBlock x:Name="VelocitySrStatusValue"
-                                   Text="Built into the LARP runtime; no DLSS or vendor runtime required."
-                                   Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,14"/>
-                        <TextBlock Text="MVFG · in-house frame interpolation" FontWeight="SemiBold"/>
-                        <TextBlock x:Name="MvfgStatusValue"
-                                   Text="Uses the game's motion vectors, depth and verified camera hook."
-                                   Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
-                    </StackPanel>
-                        </Border>
-                        <Border Background="#17283D" BorderBrush="#304967" BorderThickness="1"
-                                CornerRadius="10" Padding="15">
-                            <TextBlock Text="Studio will not download, redistribute or replace proprietary DLSS/FSR runtime DLLs. Use only files supplied through the runtime's authorised distribution and verify their provenance."
-                                       TextWrapping="Wrap" Foreground="#C6D6EB"/>
+                                <TextBlock Text="VelocitySR · in-house spatial upscaler" FontWeight="SemiBold"/>
+                                <TextBlock x:Name="VelocitySrStatusValue"
+                                           Text="Built into the LARP runtime; no vendor runtime folder required."
+                                           Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,14"/>
+                                <TextBlock Text="Method" FontWeight="SemiBold"/>
+                                <TextBlock Text="Lanczos-2 reconstruction with a neighbourhood clamp. Spatial only in this first implementation; it is not an AI or temporal DLSS clone."
+                                           Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                            </StackPanel>
                         </Border>
                     </StackPanel>
                 </ScrollViewer>
@@ -175,15 +169,11 @@
                                 </ComboBox>
                                 <CheckBox x:Name="HudlessCheckBox" Content="Use HUD-less frame-generation input (where supported)"/>
                                 <CheckBox x:Name="PaceMadeCheckBox" Content="Use generated-frame pacing (where supported)"/>
-                                <TextBlock Text="The count is a request, not a promise: LARP clamps it to MVFG's detected capability. If camera or motion-vector data is unavailable, frame generation stays unavailable rather than inventing frames."
+                                <TextBlock Text="The frame count is a request, not a promise. LARP clamps it to the generator's detected capability. If the camera or motion-vector inputs are unavailable, frame generation remains unavailable rather than inventing frames."
                                            Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,10,0,0"/>
                             </StackPanel>
                         </Border>
-                        <TextBlock Text="VelocitySR is a spatial Lanczos reconstruction filter, not an AI or temporal DLSS clone. It is the first custom upscaler foundation; later quality work can add temporal history once the game's jitter, exposure and resource lifetimes are validated."
-                                   Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,15,0,0"/>
-                    </StackPanel>
-                        </Border>
-                        <TextBlock Text="The upscaler and frame-generation mode itself remain controlled by the LARP runtime and its in-game F10 menu. Studio only sets the documented backend environment variables."
+                        <TextBlock Text="The actual game may still be blocked by LARP's hardware requirements. A vendor-neutral compute effect does not add missing DXR, mesh-shader or other game-renderer features."
                                    Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,15,0,0"/>
                     </StackPanel>
                 </ScrollViewer>
