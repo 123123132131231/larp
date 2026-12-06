@@ -36,4 +36,4 @@ jobs:
         run: dotnet build studio/VelocityFG.Studio/VelocityFG.Studio.csproj --configuration Release --no-restore
 
       - name: Publish self-contained x64 app
-        run: dotnet publish studio/VelocityFG.Studio/VelocityFG.Studio.csproj --configuration Release --runtime win-x64 --self-contained true --no-restore -p:PublishSingleFile=true
+        run: dotnet publish studio/VelocityFG.Studio/VelocityFG.Studio.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true
