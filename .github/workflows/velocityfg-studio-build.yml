@@ -41,6 +41,9 @@ jobs:
       - name: Check LARP runtime and VelocitySR integration
         run: cargo check --locked --release --package larp
 
+      - name: Compile VelocitySR HLSL with D3DCompiler
+        run: cargo test --locked --release --package larp-gpu velocity_sr::tests::shader_compiles_with_the_windows_d3d_compiler
+
       - name: Build LARP runtime executable
         run: cargo build --locked --release --package larp
 
