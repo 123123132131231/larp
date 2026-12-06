@@ -123,7 +123,7 @@ impl Pass {
             let bytes = std::slice::from_raw_parts(blob.GetBufferPointer().cast::<u8>(), blob.GetBufferSize());
             let root = device.CreateRootSignature(0, bytes)
                 .map_err(|e| format!("VelocitySR root signature creation ({e})"))?;
-            let views = device.CreateDescriptorHeap(&D3D12_DESCRIPTOR_HEAP_DESC {
+            let views: ID3D12DescriptorHeap = device.CreateDescriptorHeap(&D3D12_DESCRIPTOR_HEAP_DESC {
                 Type: kind, NumDescriptors: RING_SIZE * 2,
                 Flags: D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE, NodeMask: 0,
             }).map_err(|e| format!("VelocitySR descriptor heap creation ({e})"))?;
