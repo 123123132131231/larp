@@ -373,7 +373,7 @@ pub fn prepare() -> Vec<String> {
         }
     }
     if native_only {
-        ASKED_GENERATOR.store(3, Relaxed);
+        ASKED_GENERATOR.store(Generator::Mvfg as u32, Relaxed);
     }
     let mut lines = Vec::new();
     for generator in Generator::ALL {
