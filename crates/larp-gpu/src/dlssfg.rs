@@ -363,26 +363,31 @@ pub fn set_camera_source(source: fn() -> Option<Camera>) {
 /// runtime, once [`crate::ffx::prepare`] loaded it. The lines to print:
 /// each generator's answer, and what frame generation starts with.
 pub fn prepare() -> Vec<String> {
-    // Studio may request one generated frame per source frame (2x) at launch.
-    // Zero keeps frame generation disabled; unsupported requests are clamped
-    // by the selected generator's own availability and limits.
+    // Studio's native-only profile must not even initialise/probe vendor
+    // backends. This avoids loading NGX, AMD FidelityFX or DittoSR runtimes.
+    let native_only = std::env::var("LARP_FG_GENERATOR")
+        .is_ok_and(|v| v.eq_ignore_ascii_case("mvfg"));
     if let Ok(value) = std::env::var("LARP_FG_GENERATED") {
         if let Ok(count) = value.parse::<u32>() {
             ASKED.store(count.min(MOST_GENERATED), Relaxed);
         }
     }
-    // This app intentionally defaults to the layer's own motion-vector generator.
-    if std::env::var("LARP_FG_GENERATOR").map_or(false, |v| v.eq_ignore_ascii_case("mvfg")) {
+    if native_only {
         ASKED_GENERATOR.store(3, Relaxed);
     }
     let mut lines = Vec::new();
     for generator in Generator::ALL {
         let found = OFFERED[generator.index()]
-            .get_or_init(|| match generator {
-                Generator::Dlss => available_dlss(),
-                Generator::Fsr => available_fsr(),
-                Generator::Mvfg => available_mvfg(),
-                Generator::Ditto => available_ditto(),
+            .get_or_init(|| {
+                if native_only && generator != Generator::Mvfg {
+                    return Err("not probed: native-only MVFG profile is active".to_owned());
+                }
+                match generator {
+                    Generator::Dlss => available_dlss(),
+                    Generator::Fsr => available_fsr(),
+                    Generator::Mvfg => available_mvfg(),
+                    Generator::Ditto => available_ditto(),
+                }
             })
             .clone();
         let name = generator.name();
