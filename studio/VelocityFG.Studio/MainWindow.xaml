@@ -1,0 +1,271 @@
+<Window x:Class="VelocityFG.Studio.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="VelocityFG 3.0.0 — Studio Edition"
+        Height="900" Width="1460" MinHeight="760" MinWidth="1120"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource WindowBrush}"
+        Foreground="{StaticResource TextBrush}"
+        FontFamily="Segoe UI"
+        Loaded="Window_Loaded" Closing="Window_Closing">
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,18">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Border Width="44" Height="44" CornerRadius="12" Background="#203B60"
+                        BorderBrush="#426BA0" BorderThickness="1" Margin="0,0,13,0">
+                    <TextBlock Text="V" FontSize="26" FontWeight="Bold"
+                               Foreground="{StaticResource AccentBrush}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <StackPanel>
+                    <TextBlock Text="VELOCITYFG" FontSize="22" FontWeight="Bold"
+                               Foreground="{StaticResource TextBrush}"/>
+                    <TextBlock Text="3.0.0  /  STUDIO EDITION" FontSize="11"
+                               Foreground="{StaticResource MutedBrush}" FontWeight="SemiBold"/>
+                </StackPanel>
+            </StackPanel>
+            <Border Grid.Column="1" Background="#17283D" BorderBrush="#304967"
+                    BorderThickness="1" CornerRadius="9" Padding="14,9"
+                    VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal">
+                    <Ellipse Width="8" Height="8" Fill="#E9B65D" Margin="0,0,9,0"/>
+                    <TextBlock Text="LARP companion · Preview build"
+                               Foreground="{StaticResource TextBrush}" FontSize="12"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <TabControl Grid.Row="1" x:Name="MainTabs">
+            <TabItem Header="Overview">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="4,5,4,12">
+                        <TextBlock Text="Your runtime, one place." FontSize="26"
+                                   FontWeight="SemiBold" Margin="0,0,0,5"/>
+                        <TextBlock Text="Manage the LARP installation, check compatibility and launch with a controlled profile."
+                                   Foreground="{StaticResource MutedBrush}" Margin="0,0,0,18"/>
+                        <Border Background="#342A1C" BorderBrush="#8D6A37" BorderThickness="1"
+                                CornerRadius="10" Padding="15" Margin="0,0,0,16">
+                            <StackPanel>
+                                <TextBlock x:Name="HardwareStatusValue" Text="Checking hardware compatibility…"
+                                           FontSize="15" FontWeight="Bold" Foreground="#F6CB82"/>
+                                <TextBlock x:Name="HardwareDetailValue" Text="Hardware status will appear here."
+                                           Foreground="#E9D8BC" TextWrapping="Wrap" Margin="0,5,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="1.25*"/>
+                                <ColumnDefinition Width="0.9*"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Background="{StaticResource PanelBrush}"
+                                    BorderBrush="{StaticResource LineBrush}" BorderThickness="1"
+                                    CornerRadius="11" Padding="18" Margin="0,0,10,12">
+                                <StackPanel>
+                                    <TextBlock Text="LARP INSTALLATION" FontSize="11"
+                                               FontWeight="Bold" Foreground="{StaticResource MutedBrush}"/>
+                                    <TextBox x:Name="RuntimePathBox" IsReadOnly="True"
+                                             Margin="0,10,0,8" ToolTip="Folder containing series-s.cmd and series-x.cmd"/>
+                                    <Button Content="Choose LARP folder…" Click="BrowseRuntime_Click"
+                                            HorizontalAlignment="Left"/>
+                                    <TextBlock Text="GAME FOLDER" FontSize="11" FontWeight="Bold"
+                                               Foreground="{StaticResource MutedBrush}" Margin="0,12,0,5"/>
+                                    <TextBlock x:Name="GamePathValue" Text="Not configured"
+                                               TextWrapping="Wrap" Foreground="{StaticResource TextBrush}"/>
+                                    <TextBlock x:Name="RuntimeStatusValue" Text="Runtime not checked"
+                                               Foreground="{StaticResource MutedBrush}" Margin="0,12,0,0"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Grid.Column="1" Background="{StaticResource PanelBrush}"
+                                    BorderBrush="{StaticResource LineBrush}" BorderThickness="1"
+                                    CornerRadius="11" Padding="18" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <TextBlock Text="QUICK LAUNCH" FontSize="11" FontWeight="Bold"
+                                               Foreground="{StaticResource MutedBrush}"/>
+                                    <TextBlock Text="Choose the LARP console profile used by its launcher."
+                                               TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}"
+                                               Margin="0,8,0,14"/>
+                                    <Button Content="Launch Series S profile" Click="LaunchSeriesS_Click"
+                                            HorizontalAlignment="Stretch" Background="#244D74"/>
+                                    <Button Content="Launch Series X profile" Click="LaunchSeriesX_Click"
+                                            HorizontalAlignment="Stretch"/>
+                                    <Button Content="Stop launched process tree" Click="Stop_Click"
+                                            HorizontalAlignment="Stretch" Background="#492A33"
+                                            BorderBrush="#7E4652"/>
+                                    <TextBlock x:Name="RunStatusValue" Text="Not running"
+                                               Foreground="{StaticResource MutedBrush}" Margin="0,8,0,0"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource LineBrush}"
+                                BorderThickness="1" CornerRadius="11" Padding="16">
+                            <StackPanel>
+                                <DockPanel>
+                                    <TextBlock Text="SESSION OUTPUT" FontWeight="Bold" FontSize="11"
+                                               Foreground="{StaticResource MutedBrush}"/>
+                                    <Button Content="Open logs" Click="OpenLogs_Click"
+                                            DockPanel.Dock="Right" Margin="8,0,0,0" Padding="10,5"/>
+                                </DockPanel>
+                                <TextBox x:Name="ActivityLogText" IsReadOnly="True" AcceptsReturn="True"
+                                         TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+                                         Height="150" Margin="0,10,0,0"
+                                         FontFamily="Consolas" FontSize="11"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="Graphics">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="4,5,4,12">
+                        <TextBlock Text="Upscaling & graphics assets" FontSize="24" FontWeight="SemiBold"/>
+                        <TextBlock Text="LARP owns the in-game rendering path. The actual upscaler is selected through LARP's F10 menu; Studio checks runtime assets and documents the available controls."
+                                   Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,6,0,18"/>
+                        <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource LineBrush}"
+                                BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="DLSS runtime folder" FontWeight="SemiBold"/>
+                                <TextBlock x:Name="DlssStatusValue" Text="Not checked" Foreground="{StaticResource MutedBrush}" Margin="0,4,0,12"/>
+                                <TextBlock Text="FSR runtime folder" FontWeight="SemiBold"/>
+                                <TextBlock x:Name="FsrStatusValue" Text="Not checked" Foreground="{StaticResource MutedBrush}" Margin="0,4,0,12"/>
+                                <TextBlock Text="DittoSR folder" FontWeight="SemiBold"/>
+                                <TextBlock x:Name="DittoStatusValue" Text="Optional; not checked" Foreground="{StaticResource MutedBrush}" Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Background="#17283D" BorderBrush="#304967" BorderThickness="1"
+                                CornerRadius="10" Padding="15">
+                            <TextBlock Text="Studio will not download, redistribute or replace proprietary DLSS/FSR runtime DLLs. Use only files supplied through the runtime's authorised distribution and verify their provenance."
+                                       TextWrapping="Wrap" Foreground="#C6D6EB"/>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="Frame Generation">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="4,5,4,12">
+                        <TextBlock Text="Frame generation controls" FontSize="24" FontWeight="SemiBold"/>
+                        <TextBlock Text="These settings select LARP's documented backend and pacing options. They do not add unsupported GPU features or increase the game's simulation/input rate."
+                                   Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,6,0,18"/>
+                        <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource LineBrush}"
+                                BorderThickness="1" CornerRadius="10" Padding="16">
+                            <StackPanel>
+                                <TextBlock Text="DLSS frame-generation backend" FontWeight="SemiBold"/>
+                                <ComboBox x:Name="BackendCombo" SelectedIndex="0" Margin="0,7,0,14">
+                                    <ComboBoxItem Content="LARP native NGX path (default)"/>
+                                    <ComboBoxItem Content="NVIDIA Streamline (optional)"/>
+                                </ComboBox>
+                                <TextBlock Text="Streamline directory" FontWeight="SemiBold"/>
+                                <DockPanel Margin="0,7,0,14">
+                                    <Button Content="Browse…" Click="BrowseStreamline_Click" DockPanel.Dock="Right"/>
+                                    <TextBox x:Name="StreamlinePathBox" IsReadOnly="True" VerticalContentAlignment="Center"/>
+                                </DockPanel>
+                                <CheckBox x:Name="HudlessCheckBox" Content="Enable HUD-less frame-generation input (LARP_FG_HUDLESS)"/>
+                                <CheckBox x:Name="PaceMadeCheckBox" Content="Use generated-frame pacing (LARP_FG_PACE_MADE)"/>
+                                <TextBlock x:Name="StreamlineValidationValue" Text="Backend requirements are checked before launch."
+                                           Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,10,0,0"/>
+                            </StackPanel>
+                        </Border>
+                        <TextBlock Text="The upscaler and frame-generation mode itself remain controlled by the LARP runtime and its in-game F10 menu. Studio only sets the documented backend environment variables."
+                                   Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,15,0,0"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="Performance">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="4,5,4,12">
+                        <TextBlock Text="Hardware & performance" FontSize="24" FontWeight="SemiBold"/>
+                        <TextBlock x:Name="SystemSummaryValue" Text="System information is not available yet."
+                                   Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,6,0,16"/>
+                        <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource LineBrush}"
+                                BorderThickness="1" CornerRadius="10" Padding="16">
+                            <StackPanel>
+                                <TextBlock Text="GPU ADAPTERS" FontSize="11" FontWeight="Bold"
+                                           Foreground="{StaticResource MutedBrush}"/>
+                                <TextBlock x:Name="GpuListValue" Text="No adapters detected."
+                                           TextWrapping="Wrap" Margin="0,8,0,12"/>
+                                <TextBlock Text="MEASUREMENT STATUS" FontSize="11" FontWeight="Bold"
+                                           Foreground="{StaticResource MutedBrush}"/>
+                                <TextBlock Text="No FPS or latency numbers are fabricated by this preview. The LARP runtime's own F9 panel and logs remain the source for runtime telemetry. PresentMon integration is a later milestone."
+                                           TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}" Margin="0,8,0,0"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="Profiles">
+                <StackPanel Margin="4,5,4,12">
+                    <TextBlock Text="Launch profile" FontSize="24" FontWeight="SemiBold"/>
+                    <TextBlock Text="Studio stores its own preferences separately from LARP. It does not silently rewrite LARP's game settings, cache or save data."
+                               Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,6,0,18"/>
+                    <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource LineBrush}"
+                            BorderThickness="1" CornerRadius="10" Padding="16">
+                        <StackPanel>
+                            <TextBlock Text="Profile name" FontWeight="SemiBold"/>
+                            <TextBox x:Name="ProfileNameBox" Text="Default" Margin="0,8,0,14"/>
+                            <Button Content="Save Studio preferences" Click="SaveProfile_Click"
+                                    HorizontalAlignment="Left"/>
+                            <TextBlock x:Name="ProfileStatusValue" Text="Preferences are stored in your local AppData folder."
+                                       Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </TabItem>
+
+            <TabItem Header="Diagnostics">
+                <StackPanel Margin="4,5,4,12">
+                    <TextBlock Text="Diagnostics & logs" FontSize="24" FontWeight="SemiBold"/>
+                    <TextBlock Text="Inspect the latest LARP log excerpts and create LARP's sanitised diagnostic archive."
+                               Foreground="{StaticResource MutedBrush}" Margin="0,6,0,12"/>
+                    <WrapPanel>
+                        <Button Content="Refresh diagnostics" Click="RefreshDiagnostics_Click"/>
+                        <Button Content="Create sanitised log ZIP" Click="ZipLogs_Click"/>
+                        <Button Content="Open log folder" Click="OpenLogs_Click"/>
+                    </WrapPanel>
+                    <TextBox x:Name="DiagnosticsText" IsReadOnly="True" AcceptsReturn="True"
+                             TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+                             Height="470" FontFamily="Consolas" FontSize="11"/>
+                </StackPanel>
+            </TabItem>
+
+            <TabItem Header="Settings">
+                <StackPanel Margin="4,5,4,12">
+                    <TextBlock Text="Studio settings" FontSize="24" FontWeight="SemiBold"/>
+                    <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource LineBrush}"
+                            BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,15,0,0">
+                        <StackPanel>
+                            <TextBlock Text="Privacy & file safety" FontWeight="SemiBold" FontSize="15"/>
+                            <TextBlock Text="Studio preferences are stored under %LOCALAPPDATA%\VelocityFG. The app does not upload logs, copy game assets, modify save files, replace LARP binaries or install third-party graphics DLLs."
+                                       TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}" Margin="0,8,0,14"/>
+                            <TextBlock Text="Runtime policy" FontWeight="SemiBold" FontSize="15"/>
+                            <TextBlock Text="The LARP installation is treated as an external runtime. Studio launches its supplied scripts and uses only documented LARP environment variables. Updates and rollback will be added in a later phase."
+                                       TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}" Margin="0,8,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </TabItem>
+        </TabControl>
+
+        <DockPanel Grid.Row="2" Margin="2,14,2,0">
+            <TextBlock Text="Independent companion app · No game files included · GPL-3.0-or-later"
+                       Foreground="{StaticResource MutedBrush}" FontSize="11"/>
+            <TextBlock Text="3.0.0 · Foundation preview" DockPanel.Dock="Right"
+                       Foreground="{StaticResource MutedBrush}" FontSize="11"/>
+        </DockPanel>
+    </Grid>
+</Window>
