@@ -80,6 +80,8 @@ If your PC has both an Intel/AMD integrated GPU and a dedicated NVIDIA/AMD GPU, 
 >
 > **Prefer separate one-click launchers for KB+M, Xbox, and PlayStation gamepads?** See [docs/launchers/README.md](launchers/README.md) for pure-ASCII `.bat` templates with matching on-screen prompts (`keys` / `xbox` / `playstation` + DualSense adaptive triggers).
 
+> **4 GB GPUs (including the GTX 1650 Laptop):** The documented 6 GB profile is already marked tight; 4 GB is below that floor and has no validated preset. Do not apply the 1024/2048 MiB NVIDIA shader-heap recommendations above. Use the experimental [Project Leonida GTX 1650 guide](project-leonida-gtx1650.md) for a cautious Series S baseline and optional lower memory-budget test. Frame generation is not recommended for the initial baseline.
+
 ### Step 5 — Wait for Shader Precompilation at Startup!
 On first launch (or after clearing `Larp\cache`), **all keyboard, mouse, and controller input is intentionally held** until the pipeline compilation counter at the top of the window reaches 100%. Once `play.log` prints:
 ```text
