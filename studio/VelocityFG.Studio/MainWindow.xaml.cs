@@ -24,9 +24,9 @@ public partial class MainWindow : Window
     {
         _settings = LoadSettings();
         RuntimePathBox.Text = _settings.LarpRoot;
-        StreamlinePathBox.Text = _settings.StreamlineDirectory;
         ProfileNameBox.Text = _settings.ProfileName;
-        BackendCombo.SelectedIndex = _settings.StreamlineBackend ? 1 : 0;
+        FrameGenerationCheckBox.IsChecked = _settings.FrameGenerationEnabled;
+        GeneratedFramesCombo.SelectedIndex = Math.Clamp(_settings.GeneratedFrames - 1, 0, 2);
         HudlessCheckBox.IsChecked = _settings.Hudless;
         PaceMadeCheckBox.IsChecked = _settings.PaceMade;
 
@@ -75,21 +75,6 @@ public partial class MainWindow : Window
             SaveSettings();
             RefreshRuntimeStatus();
             RefreshDiagnostics();
-        }
-    }
-
-    private void BrowseStreamline_Click(object sender, RoutedEventArgs e)
-    {
-        var dialog = new OpenFolderDialog { Title = "Select the folder containing Streamline runtime DLLs" };
-        if (Directory.Exists(StreamlinePathBox.Text))
-            dialog.InitialDirectory = StreamlinePathBox.Text;
-
-        if (dialog.ShowDialog(this) == true)
-        {
-            StreamlinePathBox.Text = dialog.FolderName;
-            _settings.StreamlineDirectory = dialog.FolderName;
-            SaveSettings();
-            ValidateStreamline();
         }
     }
 
@@ -150,16 +135,6 @@ public partial class MainWindow : Window
                 return;
         }
 
-        var useStreamline = BackendCombo.SelectedIndex == 1;
-        var streamlineDirectory = StreamlinePathBox.Text.Trim();
-        if (useStreamline && !IsStreamlineDirectoryValid(streamlineDirectory))
-        {
-            MessageBox.Show(this,
-                "The selected Streamline folder is incomplete. Check for sl.interposer.dll, sl.dlss_g.dll, " +
-                "sl.reflex.dll, sl.pcl.dll, sl.common.dll and nvngx_dlssg.dll.",
-                "Streamline files missing", MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
-        }
 
         try
         {
@@ -176,15 +151,15 @@ public partial class MainWindow : Window
             start.ArgumentList.Add("/c");
             start.ArgumentList.Add(scriptName);
 
-            // These are documented LARP variables; the selected LARP script still
-            // owns the full runtime environment and working-directory setup.
-            start.Environment["LARP_FG_BACKEND"] = useStreamline ? "streamline" : "ngx";
+            // Use only the first-party in-tree render paths. No NGX, Streamline,
+            // DLSS Frame Generation or vendor upscaler runtime is selected.
+            start.Environment["LARP_UPSCALER"] = "velocity";
+            start.Environment["LARP_FG_GENERATOR"] = "mvfg";
+            start.Environment["LARP_FG_GENERATED"] = FrameGenerationCheckBox.IsChecked == true
+                ? _settings.GeneratedFrames.ToString(System.Globalization.CultureInfo.InvariantCulture)
+                : "0";
             start.Environment["LARP_FG_HUDLESS"] = HudlessCheckBox.IsChecked == true ? "1" : "0";
             start.Environment["LARP_FG_PACE_MADE"] = PaceMadeCheckBox.IsChecked == true ? "1" : "0";
-            if (useStreamline)
-                start.Environment["LARP_STREAMLINE_DIR"] = streamlineDirectory;
-            else
-                start.Environment.Remove("LARP_STREAMLINE_DIR");
 
             var process = new Process { StartInfo = start, EnableRaisingEvents = true };
             process.OutputDataReceived += (_, args) =>
@@ -213,7 +188,10 @@ public partial class MainWindow : Window
             process.BeginErrorReadLine();
             RunStatusValue.Text = $"Starting {scriptName}…";
             AppendOutput($"Starting {scriptName} from {root}");
-            AppendOutput($"Frame-generation backend: {(useStreamline ? "Streamline" : "LARP native NGX")}");
+            AppendOutput("Upscaler: VelocitySR (in-house D3D12 spatial reconstruction; no DLSS/NGX).");
+            AppendOutput(FrameGenerationCheckBox.IsChecked == true
+                ? $"Frame generation: MVFG requested ({_settings.GeneratedFrames + 1}x target; camera hook required)."
+                : "Frame generation: disabled by Studio settings.");
         }
         catch (Exception ex)
         {
@@ -374,7 +352,8 @@ public partial class MainWindow : Window
         {
             RuntimeStatusValue.Text = "Choose your FULL LARP runtime folder.";
             GamePathValue.Text = "Not configured";
-            DlssStatusValue.Text = FsrStatusValue.Text = DittoStatusValue.Text = "Runtime folder not selected.";
+            VelocitySrStatusValue.Text = "Built into LARP; no vendor runtime folder required.";
+            MvfgStatusValue.Text = "Built into LARP; requires a verified game camera hook.";
             return;
         }
 
@@ -391,34 +370,9 @@ public partial class MainWindow : Window
         GamePathValue.Text = configuredGame is null
             ? "Not configured — run configure.cmd."
             : gameExeExists ? configuredGame : configuredGame + " (expected executable not found)";
-        DlssStatusValue.Text = FolderStatus(Path.Combine(root, "bin", "dlss"));
-        FsrStatusValue.Text = FolderStatus(Path.Combine(root, "bin", "fsr"));
-        DittoStatusValue.Text = FolderStatus(Path.Combine(root, "bin", "dittosr"));
-        ValidateStreamline();
+        VelocitySrStatusValue.Text = "In-house D3D12 Lanczos-2 compute upscaler; selected at launch.";
+        MvfgStatusValue.Text = "In-house motion-vector frame interpolation; runtime will verify camera and motion-vector inputs.";
     }
-
-    private void ValidateStreamline()
-    {
-        var path = StreamlinePathBox.Text.Trim();
-        StreamlineValidationValue.Text = IsStreamlineDirectoryValid(path)
-            ? "Required Streamline filenames found. LARP still performs its own Authenticode and runtime checks."
-            : "Streamline is optional. Default backend is LARP's native NGX path; selected folder is incomplete.";
-    }
-
-    private static bool IsStreamlineDirectoryValid(string path)
-    {
-        if (!Directory.Exists(path))
-            return false;
-        string[] required =
-        [
-            "sl.interposer.dll", "sl.dlss_g.dll", "sl.reflex.dll",
-            "sl.pcl.dll", "sl.common.dll", "nvngx_dlssg.dll"
-        ];
-        return required.All(name => File.Exists(Path.Combine(path, name)));
-    }
-
-    private static string FolderStatus(string path) => Directory.Exists(path)
-        ? $"Found: {path}" : $"Not found: {path}";
 
     private static string? ReadGameDirectory(string root)
     {
@@ -441,8 +395,8 @@ public partial class MainWindow : Window
     private void SaveSettings()
     {
         _settings.LarpRoot = RuntimePathBox.Text.Trim();
-        _settings.StreamlineDirectory = StreamlinePathBox.Text.Trim();
-        _settings.StreamlineBackend = BackendCombo.SelectedIndex == 1;
+        _settings.FrameGenerationEnabled = FrameGenerationCheckBox.IsChecked == true;
+        _settings.GeneratedFrames = Math.Clamp(GeneratedFramesCombo.SelectedIndex + 1, 1, 3);
         _settings.Hudless = HudlessCheckBox.IsChecked == true;
         _settings.PaceMade = PaceMadeCheckBox.IsChecked == true;
         if (!string.IsNullOrWhiteSpace(ProfileNameBox.Text))
@@ -492,9 +446,9 @@ public partial class MainWindow : Window
     private sealed class StudioSettings
     {
         public string LarpRoot { get; set; } = "";
-        public string StreamlineDirectory { get; set; } = "";
         public string ProfileName { get; set; } = "Default";
-        public bool StreamlineBackend { get; set; }
+        public bool FrameGenerationEnabled { get; set; } = true;
+        public int GeneratedFrames { get; set; } = 1;
         public bool Hudless { get; set; } = true;
         public bool PaceMade { get; set; } = true;
     }
