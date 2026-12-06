@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>VelocityFG.Studio</AssemblyName>
+    <RootNamespace>VelocityFG.Studio</RootNamespace>
+    <Version>3.0.0</Version>
+    <Product>VelocityFG 3.0.0 Studio Edition</Product>
+    <Description>Companion dashboard and diagnostics manager for the LARP runtime.</Description>
+    <Company>VelocityFG Community</Company>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+</Project>
