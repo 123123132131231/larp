@@ -55,6 +55,7 @@ pub mod ffx;
 pub mod fsr;
 mod fsrfg;
 mod mvfg;
+mod velocity_sr;
 pub mod capture;
 pub mod console;
 pub mod copyback;
