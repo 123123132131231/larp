@@ -294,3 +294,17 @@ pub(crate) fn dispatch(context: &Context, desc: *const u8, title_list: This) -> 
     if !found_list { tracing::warn!("VelocitySR could not resolve the title's command list"); }
     result
 }
+
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn shader_compiles_with_the_windows_d3d_compiler() {
+        let bytecode = crate::host::compile(
+            super::SHADER,
+            windows::core::s!("main"),
+            windows::core::s!("cs_5_1"),
+        );
+        assert!(bytecode.is_ok(), "VelocitySR HLSL did not compile: {bytecode:?}");
+    }
+}
