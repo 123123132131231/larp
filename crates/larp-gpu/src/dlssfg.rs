@@ -213,8 +213,8 @@ fn chosen() -> Generator {
         2 => Generator::Fsr,
         3 => Generator::Mvfg,
         4 => Generator::Ditto,
-        _ if !can(Generator::Dlss) && can(Generator::Fsr) => Generator::Fsr,
-        _ => Generator::Dlss,
+        _ if can(Generator::Mvfg) => Generator::Mvfg,
+        _ => Generator::Mvfg,
     }
 }
 
@@ -363,6 +363,18 @@ pub fn set_camera_source(source: fn() -> Option<Camera>) {
 /// runtime, once [`crate::ffx::prepare`] loaded it. The lines to print:
 /// each generator's answer, and what frame generation starts with.
 pub fn prepare() -> Vec<String> {
+    // Studio may request one generated frame per source frame (2x) at launch.
+    // Zero keeps frame generation disabled; unsupported requests are clamped
+    // by the selected generator's own availability and limits.
+    if let Ok(value) = std::env::var("LARP_FG_GENERATED") {
+        if let Ok(count) = value.parse::<u32>() {
+            ASKED.store(count.min(MOST_GENERATED), Relaxed);
+        }
+    }
+    // This app intentionally defaults to the layer's own motion-vector generator.
+    if std::env::var("LARP_FG_GENERATOR").map_or(false, |v| v.eq_ignore_ascii_case("mvfg")) {
+        ASKED_GENERATOR.store(3, Relaxed);
+    }
     let mut lines = Vec::new();
     for generator in Generator::ALL {
         let found = OFFERED[generator.index()]
