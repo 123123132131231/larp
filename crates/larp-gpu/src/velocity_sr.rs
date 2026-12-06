@@ -257,7 +257,7 @@ pub(crate) fn dispatch(context: &Context, desc: *const u8, title_list: This) -> 
             },
         };
         let constants = [
-            sd.Width as u32, sd.Height, upscale[0], upscale[1],
+            render[0], render[1], upscale[0], upscale[1],
             title.jitter[0].to_bits(), title.jitter[1].to_bits(),
             u32::from(matches!(td.Format, DXGI_FORMAT_R8G8B8A8_UNORM_SRGB | DXGI_FORMAT_B8G8R8A8_UNORM_SRGB)),
             0,
