@@ -233,7 +233,7 @@ fn main() -> Result<()> {
                 // hardware-detected or validated optimum. User overrides win.
                 stream_budget.get_or_insert(750);
                 card_budget.get_or_insert(3072);
-                println!("profile        GTX 1650 Laptop (experimental): Series S, stream 750 MB, card 3072 MB");
+                println!("profile        GTX 1650 Laptop (experimental): Series S, stream {} MB, card {} MB", stream_budget.unwrap_or(750), card_budget.unwrap_or(3072));
             }
             let console = console.or(profile.map(|_| Console::SeriesS));
             if execute {
