@@ -129,6 +129,10 @@ enum Command {
         /// programs share, or to run as a smaller card.
         #[arg(long, value_name = "MB")]
         card_budget: Option<u64>,
+        /// Experimental starting profile for a 4 GB GTX 1650 laptop GPU.
+        /// Explicit --console/--stream-budget/--card-budget values take precedence.
+        #[arg(long, value_enum)]
+        profile: Option<Profile>,
         /// Arguments for the title, after `--` (it reads the whole command
         /// line; a title that relaunches itself passes some).
         #[arg(last = true)]
@@ -154,6 +158,11 @@ enum Command {
         #[arg(long = "exe", value_name = "EXE")]
         exes: Vec<String>,
     },
+}
+
+#[derive(Clone, Copy, ValueEnum)]
+enum Profile {
+    Gtx1650Laptop,
 }
 
 #[derive(Clone, Copy, ValueEnum)]
@@ -213,11 +222,20 @@ fn main() -> Result<()> {
             console,
             stream_budget,
             card_budget,
+            profile,
             title_args,
         } => {
             // The start options chosen in the settings menu, where the
             // environment and the command line leave them.
-            let (stream_budget, card_budget) = run::menu_choices(&exe, stream_budget, card_budget);
+            let (mut stream_budget, mut card_budget) = run::menu_choices(&exe, stream_budget, card_budget);
+            if let Some(Profile::Gtx1650Laptop) = profile {
+                // These are conservative experimental starting values, not a
+                // hardware-detected or validated optimum. User overrides win.
+                stream_budget.get_or_insert(750);
+                card_budget.get_or_insert(3072);
+                println!("profile        GTX 1650 Laptop (experimental): Series S, stream 750 MB, card 3072 MB");
+            }
+            let console = console.or(profile.map(|_| Console::SeriesS));
             if execute {
                 // Before anything that can pull a mod in (see `host_name::apply`).
                 let host = host_name::apply();
