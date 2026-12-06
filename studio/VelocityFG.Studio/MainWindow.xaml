@@ -137,13 +137,15 @@
                         <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource LineBrush}"
                                 BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,12">
                             <StackPanel>
-                                <TextBlock Text="DLSS runtime folder" FontWeight="SemiBold"/>
-                                <TextBlock x:Name="DlssStatusValue" Text="Not checked" Foreground="{StaticResource MutedBrush}" Margin="0,4,0,12"/>
-                                <TextBlock Text="FSR runtime folder" FontWeight="SemiBold"/>
-                                <TextBlock x:Name="FsrStatusValue" Text="Not checked" Foreground="{StaticResource MutedBrush}" Margin="0,4,0,12"/>
-                                <TextBlock Text="DittoSR folder" FontWeight="SemiBold"/>
-                                <TextBlock x:Name="DittoStatusValue" Text="Optional; not checked" Foreground="{StaticResource MutedBrush}" Margin="0,4,0,0"/>
-                            </StackPanel>
+                                <TextBlock Text="VelocitySR · in-house upscaler" FontWeight="SemiBold"/>
+                        <TextBlock x:Name="VelocitySrStatusValue"
+                                   Text="Built into the LARP runtime; no DLSS or vendor runtime required."
+                                   Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,14"/>
+                        <TextBlock Text="MVFG · in-house frame interpolation" FontWeight="SemiBold"/>
+                        <TextBlock x:Name="MvfgStatusValue"
+                                   Text="Uses the game's motion vectors, depth and verified camera hook."
+                                   Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                    </StackPanel>
                         </Border>
                         <Border Background="#17283D" BorderBrush="#304967" BorderThickness="1"
                                 CornerRadius="10" Padding="15">
@@ -157,27 +159,29 @@
             <TabItem Header="Frame Generation">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="4,5,4,12">
-                        <TextBlock Text="Frame generation controls" FontSize="24" FontWeight="SemiBold"/>
-                        <TextBlock Text="These settings select LARP's documented backend and pacing options. They do not add unsupported GPU features or increase the game's simulation/input rate."
+                        <TextBlock Text="VelocityFG frame generation" FontSize="24" FontWeight="SemiBold"/>
+                        <TextBlock Text="MVFG is LARP's in-tree, vendor-neutral motion-vector frame interpolator. It does not use DLSS Frame Generation, NGX or Streamline. It needs valid game depth, motion vectors and a camera hook; availability is reported in the session log."
                                    Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,6,0,18"/>
                         <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource LineBrush}"
                                 BorderThickness="1" CornerRadius="10" Padding="16">
                             <StackPanel>
-                                <TextBlock Text="DLSS frame-generation backend" FontWeight="SemiBold"/>
-                                <ComboBox x:Name="BackendCombo" SelectedIndex="0" Margin="0,7,0,14">
-                                    <ComboBoxItem Content="LARP native NGX path (default)"/>
-                                    <ComboBoxItem Content="NVIDIA Streamline (optional)"/>
+                                <CheckBox x:Name="FrameGenerationCheckBox" Content="Enable MVFG frame generation at launch"
+                                          IsChecked="True" Margin="0,0,0,12"/>
+                                <TextBlock Text="Generated frames per rendered frame" FontWeight="SemiBold"/>
+                                <ComboBox x:Name="GeneratedFramesCombo" SelectedIndex="0" Margin="0,7,0,14">
+                                    <ComboBoxItem Content="1 generated · 2× target"/>
+                                    <ComboBoxItem Content="2 generated · 3× target"/>
+                                    <ComboBoxItem Content="3 generated · 4× target"/>
                                 </ComboBox>
-                                <TextBlock Text="Streamline directory" FontWeight="SemiBold"/>
-                                <DockPanel Margin="0,7,0,14">
-                                    <Button Content="Browse…" Click="BrowseStreamline_Click" DockPanel.Dock="Right"/>
-                                    <TextBox x:Name="StreamlinePathBox" IsReadOnly="True" VerticalContentAlignment="Center"/>
-                                </DockPanel>
-                                <CheckBox x:Name="HudlessCheckBox" Content="Enable HUD-less frame-generation input (LARP_FG_HUDLESS)"/>
-                                <CheckBox x:Name="PaceMadeCheckBox" Content="Use generated-frame pacing (LARP_FG_PACE_MADE)"/>
-                                <TextBlock x:Name="StreamlineValidationValue" Text="Backend requirements are checked before launch."
+                                <CheckBox x:Name="HudlessCheckBox" Content="Use HUD-less frame-generation input (where supported)"/>
+                                <CheckBox x:Name="PaceMadeCheckBox" Content="Use generated-frame pacing (where supported)"/>
+                                <TextBlock Text="The count is a request, not a promise: LARP clamps it to MVFG's detected capability. If camera or motion-vector data is unavailable, frame generation stays unavailable rather than inventing frames."
                                            Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,10,0,0"/>
                             </StackPanel>
+                        </Border>
+                        <TextBlock Text="VelocitySR is a spatial Lanczos reconstruction filter, not an AI or temporal DLSS clone. It is the first custom upscaler foundation; later quality work can add temporal history once the game's jitter, exposure and resource lifetimes are validated."
+                                   Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,15,0,0"/>
+                    </StackPanel>
                         </Border>
                         <TextBlock Text="The upscaler and frame-generation mode itself remain controlled by the LARP runtime and its in-game F10 menu. Studio only sets the documented backend environment variables."
                                    Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,15,0,0"/>
