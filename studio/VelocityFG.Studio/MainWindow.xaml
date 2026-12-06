@@ -144,6 +144,10 @@
                                 <TextBlock Text="Method" FontWeight="SemiBold"/>
                                 <TextBlock Text="Lanczos-2 reconstruction with a neighbourhood clamp. Spatial only in this first implementation; it is not an AI or temporal DLSS clone."
                                            Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                <TextBlock Text="MVFG · in-house frame interpolator" FontWeight="SemiBold" Margin="0,14,0,0"/>
+                                <TextBlock x:Name="MvfgStatusValue"
+                                           Text="Built into LARP; requires valid motion vectors, depth and a verified camera hook."
+                                           Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
                             </StackPanel>
                         </Border>
                     </StackPanel>
