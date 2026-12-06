@@ -307,24 +307,21 @@ fn bvh_builder(image: &larp_loader::LoadedImage, hash: &str) -> Result<()> {
     Ok(())
 }
 
-/// Unless `LARP_UPSCALER=off`: the title's FidelityFX upscaler is answered
-/// by DLSS, FSR or DittoSR (`larp_gpu::dlss`, `larp_gpu::fsr`): the four
-/// FidelityFX imports go to the layer and the title's upscaler pick is
-/// detoured to the FidelityFX path. Everything is checked first (the build's
-/// hooks, the imports, NGX, AMD's runtime and DittoSR's on the host device);
-/// each one missing is said, and with none the title is left as it is.
+/// Unless `LARP_UPSCALER=off`, use the first-party VelocitySR compute upscaler.
+/// It requires only a D3D12 compute pipeline; no NGX, Streamline, AMD or Ditto runtime.
+/// The camera hook is installed for the layer's independent MVFG frame interpolator.
 fn dlss(hash: &str, image: &larp_loader::LoadedImage) -> Result<()> {
     use larp_hle::dlss;
     if !dlss::wanted() {
         return Ok(());
     }
     let not_used = |why: &str| {
-        println!("dlss           not used: {why}");
+        println!("upscaler       VelocitySR not used: {why}");
         dlss::not_used(why);
     };
     const DLL: &str = "amd_fidelityfx_loader_xbox";
     let Some(mode) = larp_game::hooks::hooks(hash).and_then(|h| h.upscaler_mode) else {
-        not_used("no hooks for this build (the upscaler's pick)");
+        not_used("no verified hook for this build's FidelityFX upscaler pick");
         return Ok(());
     };
     let imports = [
@@ -334,46 +331,30 @@ fn dlss(hash: &str, image: &larp_loader::LoadedImage) -> Result<()> {
         ("ffxQuery", dlss::query as *const () as usize),
     ];
     if let Some((missing, _)) = imports.iter().find(|(symbol, _)| image.bound_import(DLL, symbol).is_none()) {
-        not_used(&format!("no import {missing}"));
+        not_used(&format!("the title has no import {missing}"));
         return Ok(());
     }
-    // Each upscaler readied by itself: one missing leaves the other.
-    let mut ready = false;
-    let (amd, ditto) = (larp_hle::ffx::Library::Amd, larp_hle::ffx::Library::Ditto);
-    for (upscaler, name, prepared) in [
-        (dlss::DLSS, "DLSS", dlss::prepare()),
-        (dlss::FSR, "FSR", larp_hle::fsr::prepare(amd)),
-        (dlss::DITTO, "DittoSR", larp_hle::fsr::prepare(ditto)),
-    ] {
-        match prepared {
-            Ok(line) => {
-                println!("dlss           {name}: {line}");
-                ready = true;
-            }
-            Err(why) => {
-                println!("dlss           {name} not there: {why}");
-                dlss::missing(upscaler, &why);
-            }
+    match dlss::prepare_velocity() {
+        Ok(line) => println!("upscaler       {line}"),
+        Err(why) => {
+            not_used(&why);
+            return Ok(());
         }
     }
-    if !ready {
-        not_used("neither DLSS, FSR nor DittoSR is there");
-        return Ok(());
-    }
-    // The imports first: only the FidelityFX path calls them, and it is not
-    // taken until the pick is detoured. The console's FidelityFX code is
-    // never called.
+    // The title's FFX imports go to our implementation only after its
+    // D3D12 pipeline, ABI and verified game-build hook have all checked.
     for (symbol, entry) in imports {
         image.hook_import(DLL, symbol, entry)?;
-        tracing::debug!("hook: {symbol} (LARP_UPSCALER)");
+        tracing::debug!("hook: {symbol} (VelocitySR)");
     }
     if crate::hooks::upscaler_mode(image.base(), &mode) {
-        // Frame generation goes by the upscaler dispatch's inputs.
-        crate::hooks::camera_source(hash, image.base());
-        // Each generator's answer: NGX's where DLSS's prepare made it
-        // ready, AMD's where its runtime loads (`larp_hle::ffx::prepare`).
+        let camera = crate::hooks::camera_source(hash, image.base());
+        println!(
+            "frame generation inputs: {}",
+            if camera { "title camera hook available for MVFG" } else { "no verified camera hook; MVFG will remain unavailable" }
+        );
         for line in larp_hle::dlssfg::prepare() {
-            println!("dlss           {line}");
+            println!("framegen       {line}");
         }
     }
     Ok(())
