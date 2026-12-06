@@ -131,7 +131,7 @@
             <TabItem Header="Graphics">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="4,5,4,12">
-                        <TextBlock Text="Upscaling & graphics assets" FontSize="24" FontWeight="SemiBold"/>
+                        <TextBlock Text="Upscaling &amp; graphics assets" FontSize="24" FontWeight="SemiBold"/>
                         <TextBlock Text="LARP owns the in-game rendering path. The actual upscaler is selected through LARP's F10 menu; Studio checks runtime assets and documents the available controls."
                                    Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,6,0,18"/>
                         <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource LineBrush}"
@@ -188,7 +188,7 @@
             <TabItem Header="Performance">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="4,5,4,12">
-                        <TextBlock Text="Hardware & performance" FontSize="24" FontWeight="SemiBold"/>
+                        <TextBlock Text="Hardware &amp; performance" FontSize="24" FontWeight="SemiBold"/>
                         <TextBlock x:Name="SystemSummaryValue" Text="System information is not available yet."
                                    Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,6,0,16"/>
                         <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource LineBrush}"
@@ -229,7 +229,7 @@
 
             <TabItem Header="Diagnostics">
                 <StackPanel Margin="4,5,4,12">
-                    <TextBlock Text="Diagnostics & logs" FontSize="24" FontWeight="SemiBold"/>
+                    <TextBlock Text="Diagnostics &amp; logs" FontSize="24" FontWeight="SemiBold"/>
                     <TextBlock Text="Inspect the latest LARP log excerpts and create LARP's sanitised diagnostic archive."
                                Foreground="{StaticResource MutedBrush}" Margin="0,6,0,12"/>
                     <WrapPanel>
@@ -249,7 +249,7 @@
                     <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource LineBrush}"
                             BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,15,0,0">
                         <StackPanel>
-                            <TextBlock Text="Privacy & file safety" FontWeight="SemiBold" FontSize="15"/>
+                            <TextBlock Text="Privacy &amp; file safety" FontWeight="SemiBold" FontSize="15"/>
                             <TextBlock Text="Studio preferences are stored under %LOCALAPPDATA%\VelocityFG. The app does not upload logs, copy game assets, modify save files, replace LARP binaries or install third-party graphics DLLs."
                                        TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}" Margin="0,8,0,14"/>
                             <TextBlock Text="Runtime policy" FontWeight="SemiBold" FontSize="15"/>
