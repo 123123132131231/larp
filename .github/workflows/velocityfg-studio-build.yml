@@ -38,6 +38,10 @@ jobs:
       - name: Publish self-contained x64 app
         run: dotnet publish studio/VelocityFG.Studio/VelocityFG.Studio.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true
 
+      - name: Include one-click BAT launcher
+        shell: pwsh
+        run: Copy-Item studio/VelocityFG.Studio/Start-VelocityFG-Studio.bat studio/VelocityFG.Studio/bin/Release/net10.0-windows/win-x64/publish/Start-VelocityFG-Studio.bat
+
       - name: Upload Windows x64 build
         uses: actions/upload-artifact@v4
         with:
