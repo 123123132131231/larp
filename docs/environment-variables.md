@@ -46,6 +46,9 @@ Set these in `Larp\bin\launch.ps1` (or in your shell before running `larp.exe ru
 | `LARP_HDR` | `0`, `1` | `0` | Enables native HDR10 (`DXGI_COLOR_SPACE_RGB_FULL_G2084_NONE_P2020`) when Windows HDR is on. |
 | `LARP_HDR_MAX_NITS` | `200..10000` | EDID | Overrides display peak luminance reported to the title in HDR10 mode. |
 | `LARP_HDR_PAPER_WHITE` | `80..500` | `150` | SDR HUD / UI brightness in nits when `LARP_HDR=1`. |
+| `LARP_UPSCALER` | `velocity`, `off` | `velocity` | Uses VelocitySR, the in-tree D3D12 Lanczos-2 spatial reconstruction upscaler. It does not load NGX, Streamline, DLSS or an AMD upscaler runtime. `off` leaves the game's own upscaler path untouched. |
+| `LARP_FG_GENERATOR` | `mvfg` | in-tree MVFG when its camera inputs are available | Selects the in-tree motion-vector frame interpolator. This path does not use DLSS Frame Generation, NGX or Streamline. |
+| `LARP_FG_GENERATED` | `0..3` | `0` | Requested generated frames per title frame for MVFG: `0` off, `1` = 2x target, `2` = 3x, `3` = 4x. The runtime clamps the request to the generator's available capability. |
 | `LARP_MFG_UNLOCKER` | `0`, `1` | `0` | Loads `winmm.dll` from `mfg\` before D3D12/NGX init to unlock DLSS Frame Gen on RTX 30-series GPUs. |
 | `LARP_MFG_UNLOCKER_DLL` | `<path>` | unset | Explicit path to MFGUnlocker `winmm.dll`. |
 | `LARP_CVV` | `0`, `1`, `off`, `on` | `0` (`off`) | Opt-in NVIDIA NVAPI CPU-Visible VRAM (CVV) for NVIDIA GPUs with Resizable BAR / expanded BAR1 (> 256 MiB) when D3D12 `GPU_UPLOAD` is unavailable (e.g. RTX 20 Turing or Windows 10 / pre-24H2 RTX 30/40/50; also toggleable in `F10` -> `nvapi_cvv`, applies on next start). |
