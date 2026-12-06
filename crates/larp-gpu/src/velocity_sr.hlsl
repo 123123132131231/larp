@@ -25,7 +25,11 @@ float3 srgbEncode(float3 c)
     c = max(c, 0.0);
     float3 low = c * 12.92;
     float3 high = 1.055 * pow(c, 1.0 / 2.4) - 0.055;
-    return lerp(high, low, c <= 0.0031308);
+    float3 result;
+    result.x = c.x <= 0.0031308 ? low.x : high.x;
+    result.y = c.y <= 0.0031308 ? low.y : high.y;
+    result.z = c.z <= 0.0031308 ? low.z : high.z;
+    return result;
 }
 
 [numthreads(8, 8, 1)]
